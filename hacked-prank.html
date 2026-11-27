@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYSTEM BREACH</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; background:#000; overflow:hidden; font-family:"Courier New", monospace; color:#0f0; }
+  #rain { position:fixed; inset:0; opacity:.35; z-index:0; }
+  #ui { position:relative; z-index:1; height:100%; display:grid; grid-template-columns:1.4fr 1fr; gap:12px; padding:14px; }
+  .panel { background:rgba(0,10,0,.82); border:1px solid #0f0; box-shadow:0 0 12px #0f06 inset; padding:10px; overflow:hidden; display:flex; flex-direction:column; }
+  .panel h3 { font-size:13px; letter-spacing:2px; border-bottom:1px solid #0f05; padding-bottom:5px; margin-bottom:6px; color:#7fff7f; }
+  #log { flex:1; overflow:hidden; font-size:12px; line-height:1.45; white-space:pre-wrap; }
+  .err { color:#f33; } .warn { color:#fc0; }
+  .right { display:flex; flex-direction:column; gap:12px; min-height:0; }
+  .bar { height:10px; background:#031; border:1px solid #0f0; margin:4px 0 9px; }
+  .bar > i { display:block; height:100%; width:0; background:#0f0; }
+  .lbl { font-size:11px; display:flex; justify-content:space-between; }
+  #files { font-size:11px; flex:1; overflow:hidden; line-height:1.5; }
+  #alert { position:fixed; inset:0; z-index:5; display:none; align-items:center; justify-content:center; flex-direction:column;
+           background:rgba(40,0,0,.93); color:#f22; text-align:center; animation:flash 0.8s infinite; }
+  #alert h1 { font-size:clamp(28px,6vw,72px); letter-spacing:4px; text-shadow:0 0 18px #f00; }
+  #alert p { margin-top:14px; font-size:clamp(13px,2vw,20px); color:#fbb; }
+  #alert pre { color:#f55; font-size:clamp(7px,1.3vw,13px); line-height:1.1; margin-bottom:10px; }
+  #timer { font-size:clamp(28px,5vw,56px); margin-top:18px; color:#fff; text-shadow:0 0 10px #f00; }
+  @keyframes flash { 0%,100%{background:rgba(40,0,0,.93)} 50%{background:rgba(90,0,0,.96)} }
+  #reveal { position:fixed; inset:0; z-index:9; display:none; align-items:center; justify-content:center; flex-direction:column;
+            background:#111; color:#fff; text-align:center; padding:20px; font-family:system-ui, sans-serif; }
+  #reveal h1 { font-size:clamp(30px,6vw,64px); margin-bottom:12px; }
+  #reveal p { font-size:18px; color:#ccc; max-width:520px; }
+  #hint { position:fixed; right:6px; bottom:4px; z-index:8; font-size:10px; color:#030; cursor:pointer; }
+  @media (max-width:760px){ #ui{ grid-template-columns:1fr; grid-template-rows:1.3fr 1fr; } }
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+
+<div id="ui">
+  <div class="panel">
+    <h3>root@target:~# intrusion_console v2.4 — CONNECTION ESTABLISHED</h3>
+    <div id="log"></div>
+  </div>
+  <div class="right">
+    <div class="panel">
+      <h3>ATTACK PROGRESS</h3>
+      <div class="lbl"><span>Firewall bypass</span><span id="p1">0%</span></div><div class="bar"><i id="b1"></i></div>
+      <div class="lbl"><span>Password dump</span><span id="p2">0%</span></div><div class="bar"><i id="b2"></i></div>
+      <div class="lbl"><span>Webcam / mic access</span><span id="p3">0%</span></div><div class="bar"><i id="b3"></i></div>
+      <div class="lbl"><span>Data upload</span><span id="p4">0%</span></div><div class="bar"><i id="b4"></i></div>
+    </div>
+    <div class="panel" style="flex:1;min-height:0">
+      <h3>FILES COPIED</h3>
+      <div id="files"></div>
+    </div>
+  </div>
+</div>
+
+<div id="alert">
+<pre>
+     _____
+   /       \
+  |  () ()  |
+   \   ^   /
+    |||||||
+    |||||||
+</pre>
+  <h1>SYSTEM COMPROMISED</h1>
+  <p>All files are being transferred to a remote server.</p>
+  <div id="timer">00:30</div>
+</div>
+
+<div id="reveal">
+  <h1>😄 Just kidding!</h1>
+  <p>This was only a prank web page. Nothing was hacked, nothing was copied, and nothing was installed. Your device is completely safe.</p>
+</div>
+
+<div id="hint" title="reveal prank">[esc]</div>
+
+<script>
+// ---------- Matrix rain ----------
+const cv = document.getElementById('rain'), cx = cv.getContext('2d');
+let cols, drops;
+function size(){ cv.width = innerWidth; cv.height = innerHeight; cols = Math.floor(cv.width/16); drops = Array(cols).fill(1); }
+size(); addEventListener('resize', size);
+setInterval(() => {
+  cx.fillStyle = 'rgba(0,0,0,.08)'; cx.fillRect(0,0,cv.width,cv.height);
+  cx.fillStyle = '#0f0'; cx.font = '15px monospace';
+  drops.forEach((y,i) => {
+    cx.fillText(String.fromCharCode(0x30A0 + Math.random()*96), i*16, y*16);
+    if (y*16 > cv.height && Math.random() > .975) drops[i] = 0;
+    drops[i]++;
+  });
+}, 45);
+
+// ---------- Fake log ----------
+const log = document.getElementById('log');
+const rnd = n => Math.floor(Math.random()*n);
+const hex = n => Array.from({length:n},()=>rnd(16).toString(16)).join('');
+const ip = () => `${rnd(223)+1}.${rnd(255)}.${rnd(255)}.${rnd(255)}`;
+const lines = [
+  () => `[+] Scanning open ports on 192.168.${rnd(5)}.${rnd(254)} ...`,
+  () => `[+] Port ${[21,22,80,443,3389,8080][rnd(6)]} open`,
+  () => `[+] Injecting payload 0x${hex(8)}`,
+  () => `[+] Handshake with node ${ip()} OK`,
+  () => `[!] Firewall rule bypassed`,
+  () => `[+] Reading /etc/shadow ... done`,
+  () => `[+] Decrypting hash ${hex(32)}`,
+  () => `[+] Privilege escalation successful (uid=0)`,
+  () => `[+] Dumping browser credentials ...`,
+  () => `[+] Keylogger started, PID ${rnd(9000)+1000}`,
+  () => `[+] Uploading chunk ${rnd(900)+100}/999 to ${ip()}`,
+  () => `[!] Antivirus disabled`,
+  () => `[+] Exfiltrating documents ... ${rnd(99)}%`,
+  () => `[x] ACCESS GRANTED`,
+  () => `[+] Mapping network: ${rnd(30)+3} devices found`,
+];
+const cls = t => t.startsWith('[!]') ? 'warn' : t.startsWith('[x]') ? 'err' : '';
+function addLine(){
+  const t = lines[rnd(lines.length)]();
+  const d = document.createElement('div'); d.textContent = t; d.className = cls(t);
+  log.appendChild(d);
+  while (log.scrollHeight > log.clientHeight + 4 && log.firstChild) log.removeChild(log.firstChild);
+}
+setInterval(addLine, 90);
+
+// ---------- Progress bars ----------
+const speeds = [0.9, 0.55, 0.35, 0.22], vals = [0,0,0,0];
+setInterval(() => {
+  for (let i=0;i<4;i++){
+    vals[i] = Math.min(100, vals[i] + Math.random()*speeds[i]);
+    document.getElementById('b'+(i+1)).style.width = vals[i]+'%';
+    document.getElementById('p'+(i+1)).textContent = Math.floor(vals[i])+'%';
+  }
+}, 120);
+
+// ---------- Fake file list ----------
+const names = ['passwords.txt','bank_details.pdf','photos_backup.zip','chat_history.db','contacts.vcf','documents.rar','id_scan.jpg','browser_cookies.sqlite','wallet.dat','emails.pst','notes.docx'];
+const files = document.getElementById('files');
+setInterval(() => {
+  const d = document.createElement('div');
+  d.textContent = `> copying ${names[rnd(names.length)]}  [${(Math.random()*90+1).toFixed(1)} MB] ✓`;
+  files.appendChild(d);
+  while (files.scrollHeight > files.clientHeight + 4 && files.firstChild) files.removeChild(files.firstChild);
+}, 450);
+
+// ---------- Big alert + countdown ----------
+const alertBox = document.getElementById('alert');
+setTimeout(() => { alertBox.style.display = 'flex'; }, 12000);
+let t = 30;
+const timerEl = document.getElementById('timer');
+setInterval(() => {
+  if (alertBox.style.display !== 'flex') return;
+  t = t > 0 ? t-1 : 30;
+  timerEl.textContent = '00:' + String(t).padStart(2,'0');
+}, 1000);
+
+// ---------- Prank reveal (always available) ----------
+function reveal(){ document.getElementById('reveal').style.display = 'flex'; }
+addEventListener('keydown', e => { if (e.key === 'Escape') reveal(); });
+document.getElementById('hint').addEventListener('click', reveal);
+
+// optional: go fullscreen on first click
+addEventListener('click', () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{}); }, { once:true });
+</script>
+</body>
+</html>
